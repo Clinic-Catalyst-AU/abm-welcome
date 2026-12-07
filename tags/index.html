@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Your contact tags</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{--dark:#0A2A28;--teal:#00D4BC;--teal-mid:#00B4A0;--teal-dark:#007A6E;--paper:#F5F8F7;--ink:#13201F;--muted:#5A6B69;--line:#D6E2E0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Open Sans',sans-serif;color:var(--ink);background:var(--paper);line-height:1.55}
+h1,h2,.tagname{font-family:'Montserrat',sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:0 22px}
+.hero{background:var(--dark);color:#fff;padding:40px 0 44px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(0,212,188,.18) 1px,transparent 1px);background-size:22px 22px}
+.hero .wrap{position:relative}
+.hero h1{font-weight:900;font-size:clamp(28px,5vw,44px);line-height:1.08;text-transform:uppercase}
+.hero h1 em{font-style:normal;color:var(--teal)}
+.hero p{font-weight:300;font-size:17px;margin-top:14px;color:rgba(255,255,255,.9);max-width:640px}
+.bar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;justify-content:space-between;gap:12px;padding:10px 22px;font-size:14px;color:var(--muted)}
+#status{color:var(--teal-dark);font-weight:600}
+section{padding:34px 0 6px}
+h2{font-weight:900;font-size:21px;text-transform:uppercase;border-bottom:3px solid var(--dark);padding-bottom:8px}
+.intro{color:var(--muted);font-size:15px;margin:10px 0 4px}
+.it{background:#fff;border:1px solid var(--line);padding:16px 18px;margin-top:12px}
+.it.done{border-left:4px solid var(--teal-mid)}
+.tagname{font-weight:800;font-size:15px;word-break:break-word}
+.q{color:var(--muted);font-size:14.5px;margin-top:4px}
+.ans{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-size:15px}
+.ans label{display:flex;align-items:center;gap:8px;cursor:pointer;min-height:32px}
+.ans input{width:20px;height:20px;accent-color:var(--teal-dark)}
+textarea{width:100%;margin-top:10px;min-height:44px;padding:8px 10px;font:inherit;font-size:14.5px;border:1px solid var(--line);resize:vertical}
+.kelly{margin-top:10px;font-size:14px;background:var(--paper);padding:8px 10px}
+.msg{background:#fff;border-left:4px solid var(--teal-mid);padding:18px 20px;margin-top:30px}
+footer{text-align:center;font-size:12px;color:var(--muted);padding:40px 0}
+</style></head><body>
+<div class="hero"><div class="wrap"><h1>Your contact <em>tags</em></h1>
+<p>Tags are the labels on each contact in your GHL. They make your email lists. Tick yes or no on each one and add a note if you want. Your answers save straight to Kelly as you go, so you can stop and come back. Once you have been through them, we move all your contacts across.</p></div></div>
+<div class="bar"><div class="wrap"><span id="count"></span><span id="status" role="status"></span></div></div>
+<main class="wrap" id="main"></main>
+<footer>Prepared by Kelly for Nic, 7 December 2026.</footer>
+<script>
+(function(){
+var SB='https://jiquevvzrdavgqonvvug.supabase.co',KEY='sb_publishable_siNrWACQh9utYNJ_g6Mt3Q_vWuxhkaJ',R='nicole-abm-tags',BY='Nic';
+var m=location.hash.match(/k=([A-Za-z0-9_-]{24,200})/),T=m?m[1]:'',main=document.getElementById('main'),st=document.getElementById('status'),cnt=document.getElementById('count'),queue=Promise.resolve(),timers={},total=0;
+function say(t){st.textContent=t}
+function rpc(f,b){return fetch(SB+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){if(!r.ok)throw 0;return r.json()})}
+function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n}
+function tally(){var d=main.querySelectorAll('.it.done').length;cnt.textContent=d+' of '+total+' answered'}
+function save(box){var id=box.dataset.id,r=box.querySelector('input:checked'),ta=box.querySelector('textarea'),c=ta.value.trim();
+ if(c.length>4000){say('That note is too long to save. Please shorten it.');return}
+ box.classList.toggle('done',!!r||(!!c&&!box.querySelector('input')));tally();say('Saving...');
+ queue=queue.then(function(){return rpc('client_review_save',{p_review:R,p_token:T,p_item:id,p_answer:r?r.value:'',p_comment:c,p_by:BY})})
+ .then(function(x){if(x&&x.ok){say('Saved for Kelly at '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}else say(x&&x.reason==='closed'?'This page is closed for changes. Message Kelly.':'Not saved. Message Kelly.')})
+ .catch(function(){say('Not saved. Check your connection, then change anything to try again.')})}
+function build(content,A){content.sections.forEach(function(s){var sec=el('section');sec.appendChild(el('h2',null,s.title));if(s.intro)sec.appendChild(el('p','intro',s.intro));
+ s.items.forEach(function(it){total++;var a=A[it.id]||{},box=el('div','it');box.dataset.id=it.id;box.appendChild(el('div','tagname',it.tag));box.appendChild(el('p','q',it.q));
+  if(it.yes){var ans=el('div','ans');[['yes',it.yes],['no',it.no]].forEach(function(o){var l=el('label'),i=document.createElement('input');i.type='radio';i.name='r-'+it.id;i.value=o[0];if(a.answer===o[0])i.checked=true;l.appendChild(i);l.appendChild(document.createTextNode(o[1]));ans.appendChild(l)});box.appendChild(ans)}
+  var ta=el('textarea');ta.placeholder='Note for Kelly (optional)';ta.setAttribute('aria-label','Note about '+it.tag);ta.value=a.comment||'';box.appendChild(ta);
+  if(a.answer||(a.comment&&!it.yes))box.classList.add('done');
+  if(a.our_note)box.appendChild(el('p','kelly','Kelly: '+a.our_note));
+  box.addEventListener('change',function(){clearTimeout(timers[it.id]);save(box)});
+  ta.addEventListener('input',function(){clearTimeout(timers[it.id]);timers[it.id]=setTimeout(function(){save(box)},1200)});
+  sec.appendChild(box)});main.appendChild(sec)});tally()}
+function stop(t){var d=el('div','msg',t);main.appendChild(d);say('')}
+if(!T){stop('Please open this page from the private link Kelly sent you.');return}
+say('Loading...');
+rpc('client_review_load',{p_review:R,p_token:T}).then(function(x){if(!x||!x.ok)throw 0;build(x.content,x.answers||{});say(x.closed?'This page is closed for changes.':'Your answers save for Kelly as you go.')})
+.catch(function(){stop('This link did not open your tags. Please message Kelly.')});
+})();
+</script>
+</body></html>
