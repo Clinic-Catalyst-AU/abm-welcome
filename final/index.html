@@ -27,6 +27,7 @@ h2{font-weight:900;font-size:21px;text-transform:uppercase;border-bottom:3px sol
 .tagname{font-weight:800;font-size:15px;word-break:break-word}
 .q{color:var(--muted);font-size:14.5px;margin-top:4px}
 .subj{margin-top:10px;font-size:14.5px}.subj b{font-family:Montserrat,sans-serif}
+.mail{display:block;width:100%;border:1px solid var(--line);margin-top:10px;height:900px;background:#EDEAE4}
 .body{margin-top:8px;white-space:pre-wrap;font-size:14.5px;background:var(--paper);border:1px solid var(--line);padding:12px 14px;max-height:520px;overflow:auto}
 .ans{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-size:15px}
 .ans label{display:flex;align-items:center;gap:8px;cursor:pointer;min-height:32px}
@@ -37,7 +38,7 @@ textarea{width:100%;margin-top:10px;min-height:44px;padding:8px 10px;font:inheri
 footer{text-align:center;font-size:12px;color:var(--muted);padding:40px 0}
 </style></head><body>
 <div class="hero"><div class="wrap"><h1>Your updated <em>emails</em></h1>
-<p>These are the emails, texts and surveys we changed from your notes, with your own wording wherever you gave it. Tick Approved or Change this on each one, and add a note if anything needs another tweak. Your answers save straight to Kelly as you go. Once you approve them, they go into your GHL.</p></div></div>
+<p>These are the emails we changed from your notes, now fully designed with your photos and branding, plus the texts and surveys. Your own wording is in wherever you gave it. Anything highlighted yellow is a detail we still need from you. Tick Approved or Change this on each one, and add a note if anything needs another tweak. Your answers save straight to Kelly as you go. Once you approve them, they go into your GHL.</p></div></div>
 <div class="bar"><div class="wrap"><span id="count"></span><span id="status" role="status"></span></div></div>
 <main class="wrap" id="main"></main>
 <footer>Prepared by Kelly for Nic, 8 December 2026.</footer>
@@ -56,7 +57,7 @@ function save(box){var id=box.dataset.id,r=box.querySelector('input:checked'),ta
  .then(function(x){if(x&&x.ok){say('Saved for Kelly at '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}else say(x&&x.reason==='closed'?'This page is closed for changes. Message Kelly.':'Not saved. Message Kelly.')})
  .catch(function(){say('Not saved. Check your connection, then change anything to try again.')})}
 function build(content,A){content.sections.forEach(function(s){var sec=el('section');sec.appendChild(el('h2',null,s.title));if(s.intro)sec.appendChild(el('p','intro',s.intro));
- s.items.forEach(function(it){total++;var a=A[it.id]||{},box=el('div','it');box.dataset.id=it.id;box.appendChild(el('div','tagname',it.tag));box.appendChild(el('p','q',it.q));if(it.subject){var sj=el('p','subj');sj.appendChild(el('b',null,'Subject: '));sj.appendChild(document.createTextNode(it.subject));box.appendChild(sj)}if(it.body)box.appendChild(el('div','body',it.body));
+ s.items.forEach(function(it){total++;var a=A[it.id]||{},box=el('div','it');box.dataset.id=it.id;box.appendChild(el('div','tagname',it.tag));box.appendChild(el('p','q',it.q));if(it.subject){var sj=el('p','subj');sj.appendChild(el('b',null,'Subject: '));sj.appendChild(document.createTextNode(it.subject));box.appendChild(sj)}if(it.body)box.appendChild(el('div','body',it.body));if(it.html){var fr=document.createElement('iframe');fr.className='mail';fr.setAttribute('sandbox','allow-same-origin allow-popups');fr.setAttribute('title','Email preview: '+it.tag);fr.srcdoc=it.html;fr.onload=function(){try{fr.style.height=(fr.contentDocument.documentElement.scrollHeight+8)+'px'}catch(e){}};box.appendChild(fr)}
   if(it.yes){var ans=el('div','ans');[['yes',it.yes],['no',it.no]].forEach(function(o){var l=el('label'),i=document.createElement('input');i.type='radio';i.name='r-'+it.id;i.value=o[0];if(a.answer===o[0])i.checked=true;l.appendChild(i);l.appendChild(document.createTextNode(o[1]));ans.appendChild(l)});box.appendChild(ans)}
   var ta=el('textarea');ta.placeholder='Note for Kelly (optional)';ta.setAttribute('aria-label','Note about '+it.tag);ta.value=a.comment||'';box.appendChild(ta);
   if(a.answer||(a.comment&&!it.yes))box.classList.add('done');
